@@ -3,7 +3,10 @@ import { RequestContext } from '#contexts/RequestContext';
 import useToggle from '#hooks/useToggle';
 import { getMostReadEndpoint } from '#app/lib/utilities/getUrlHelpers/getMostReadUrls';
 import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
-import { OptimizelyContext, ReactSDKClient } from '@optimizely/react-sdk';
+import { ReactSDKClient } from '@optimizely/react-sdk';
+import useOptimizelyVariation, {
+  ExperimentType,
+} from '#app/hooks/useOptimizelyVariation';
 import { ServiceContext } from '../../contexts/ServiceContext';
 import Canonical from './Canonical';
 import Amp from './Amp';
@@ -87,6 +90,8 @@ const CanonicalMostRead = ({
   eventTrackingData: {
     optimizely?: ReactSDKClient | null | undefined;
     componentName: string;
+    experimentName?: string;
+    experimentVariant?: string | null | undefined;
   };
 }) =>
   data ? (
@@ -111,14 +116,19 @@ const MostRead = ({
   mobileDivider = false,
   headingBackgroundColour = WHITE,
   className = '',
-  sendOptimizelyEvents = false,
+  sendOptimizelyEvents = true,
 }: MostReadProps) => {
   const { isAmp, pageType, variant } = use(RequestContext);
-  const { optimizely } = use(OptimizelyContext);
   const {
     service,
     mostRead: { hasMostRead },
   } = use(ServiceContext);
+
+  const experimentName = 'dummy_experiment';
+  const experimentVariant = useOptimizelyVariation({
+    experimentName,
+    experimentType: ExperimentType.CLIENT_SIDE,
+  });
 
   const { enabled } = useToggle('mostRead');
 
@@ -141,7 +151,9 @@ const MostRead = ({
   const eventTrackingData = {
     ...blockLevelEventTrackingData,
     ...(sendOptimizelyEvents && {
-      optimizely,
+      sendOptimizelyEvents,
+      experimentName,
+      experimentVariant,
     }),
   };
 

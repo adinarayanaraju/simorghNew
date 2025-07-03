@@ -48,6 +48,17 @@ export const MostReadLink = ({
 }: PropsWithChildren<MostReadLinkProps>) => {
   const clickTrackerHandler = useClickTrackerHandler(eventTrackingData);
 
+  // uncomment out to render experimentVariation
+  // const experimentVariant = eventTrackingData?.experimentVariant;
+
+  // let experimentText;
+
+  // if (experimentVariant != null) {
+  //   experimentText =
+  //     (experimentVariant as unknown as string) ??
+  //     'No Experiment Variation Found';
+  // }
+
   return (
     <div css={getItemCss({ dir, size })} dir={dir}>
       <a
@@ -55,6 +66,8 @@ export const MostReadLink = ({
         href={href}
         {...clickTrackerHandler}
       >
+        {/* uncomment out to render experimentVariation */}
+        {/* {experimentText} */}
         {title}
       </a>
       {children && <div css={styles.timestamp}>{children}</div>}
