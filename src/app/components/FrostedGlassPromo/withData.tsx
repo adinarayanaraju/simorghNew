@@ -1,5 +1,3 @@
-/** @jsx jsx */
-import { jsx } from '@emotion/react';
 import { PropsWithChildren, use } from 'react';
 import path from 'ramda/src/path';
 import pathOr from 'ramda/src/pathOr';
@@ -80,7 +78,7 @@ const TimestampFooterWithAmp = (props: PromoProps) => {
 
   return (
     <PromoTimestamp
-      css={theme => [
+      className={ [
         styles.timestamp,
         {
           color: isAmp ? theme.palette.BLACK : theme.palette.GREY_3,

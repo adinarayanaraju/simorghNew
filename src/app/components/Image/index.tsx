@@ -1,9 +1,6 @@
-/** @jsx jsx */
-/* @jsxFrag React.Fragment */
-import React, { Fragment, PropsWithChildren, useState, use } from 'react';
-import { Global, jsx } from '@emotion/react';
+import { Fragment, PropsWithChildren, useState, use } from 'react';
 import { Helmet } from 'react-helmet';
-import styles from './index.styles';
+import styles from './index.module.css';
 import { RequestContext } from '../../contexts/RequestContext';
 import { HOME_PAGE } from '../../routes/utils/pageTypes';
 
@@ -104,25 +101,23 @@ const Image = ({
         </Helmet>
       )}
       <div
-        className={className}
-        css={theme => [
+        className={[
+          className,
           styles.wrapper,
           hasFixedAspectRatio
             ? styles.wrapperFixedAspectRatio
             : styles.wrapperResponsiveRatio,
           isPortraitOrientation && styles.portraitOrientation,
-          showPlaceholder && [
-            styles.placeholder,
-            {
-              backgroundColor: darkPlaceholder
-                ? theme.palette.SHADOW
-                : theme.palette.LUNAR,
-            },
-          ],
-        ]}
+          showPlaceholder && styles.placeholder,
+        ].filter(Boolean).join(' ')}
         style={{
           paddingBottom: hasFixedAspectRatio ? legacyBrowserAspectRatio : 0,
           ...(!hasCaption && { overflow: 'hidden' }),
+          ...(showPlaceholder && {
+            backgroundColor: darkPlaceholder
+              ? theme.palette.SHADOW
+              : theme.palette.LUNAR,
+          }),
         }}
       >
         {isAmp ? (

@@ -1,7 +1,6 @@
-/** @jsx jsx */
 /* @jsxFrag React.Fragment */
-import React, { use, useState } from 'react';
-import { jsx, useTheme } from '@emotion/react';
+import { use, useState } from 'react';
+import { useTheme } from '@emotion/react';
 import useToggle from '#hooks/useToggle';
 import { singleTextBlock } from '#app/models/blocks';
 import useOptimizelyVariation, {
@@ -70,7 +69,7 @@ import { ServiceContext } from '../../contexts/ServiceContext';
 import RelatedContentSection from '../../components/RelatedContentSection';
 import Disclaimer from '../../components/Disclaimer';
 import SecondaryColumn from './SecondaryColumn';
-import styles from './ArticlePage.styles';
+import styles from './ArticlePage.module.css';
 import { ComponentToRenderProps, TimeStampProps } from './types';
 import ContinueReadingButton, {
   Props as ContinueReadingProps,
@@ -143,7 +142,7 @@ const getVideoComponent =
 
     return (
       <>
-        {showTitle && <strong css={styles.portraitVideoTitle}>{title}</strong>}
+        {showTitle && <strong className={styles.portraitVideoTitle}>{title}</strong>}
         <MediaLoader blocks={blocks as MediaBlock[]} />
       </>
     );
@@ -289,7 +288,7 @@ const ArticlePage = ({ pageData }: { pageData: Article }) => {
       ),
   );
   return (
-    <div css={styles.pageWrapper}>
+    <div className={styles.pageWrapper}>
       <ATIAnalytics atiData={atiData} />
       <ChartbeatAnalytics
         sectionName={pageData?.relatedContent?.section?.name}
@@ -334,7 +333,7 @@ const ArticlePage = ({ pageData }: { pageData: Article }) => {
         <AdContainer slotType="leaderboard" adcampaign={adcampaign} />
       )}
       <ElectionBanner aboutTags={aboutTags} taggings={taggings} />
-      <div css={styles.grid}>
+      <div className={styles.grid}>
         <div css={!isPGL ? styles.primaryColumn : styles.pglColumn}>
           <main
             css={[
@@ -387,7 +386,7 @@ const ArticlePage = ({ pageData }: { pageData: Article }) => {
       </div>
       {!isApp && !isPGL && (
         <MostRead
-          css={styles.mostReadSection}
+          className={styles.mostReadSection}
           data={mostReadInitialData}
           columnLayout="multiColumn"
           size="default"

@@ -1,7 +1,4 @@
-/** @jsx jsx */
-/* @jsxFrag React.Fragment */
-import { jsx } from '@emotion/react';
-import React, { use } from 'react';
+import { use } from 'react';
 import { Helmet } from 'react-helmet';
 import pathOr from 'ramda/src/pathOr';
 import { RequestContext } from '#contexts/RequestContext';
@@ -14,8 +11,7 @@ import { ServiceContext } from '../../../contexts/ServiceContext';
 import getAdsAriaLabel from '../utilities/getAdsAriaLabel';
 import AdSlot from './AdSlot';
 import { Direction, PageTypes, Services } from '../../../models/types/global';
-import styles from './index.styles';
-import adStyles from '../utilities/adSlot.styles';
+import styles from './index.module.css';
 import { AdProps, SLOT_TYPES, SlotType } from '../types';
 
 const AMP_ACCESS_DATA = (endpoint: string) => ({
@@ -59,7 +55,7 @@ const AdContent = ({
   return (
     <>
       <a
-        css={[styles.link, { textAlign: dir === 'ltr' ? 'right' : 'left' }]}
+        className={[styles.link].filter(Boolean).join(' ')}
         dir={dir}
         href={LABEL_LINK}
         tabIndex={-1}
@@ -81,25 +77,26 @@ const AdWithoutPlaceholder = ({
 }: AdContentProps) => {
   return (
     <div
-      css={styles.display}
+      className={styles.display}
       amp-access="toggles.ads.enabled"
       amp-access-hide="true"
     >
       <section
-        css={styles.section}
+        className={styles.section}
         aria-label={ariaLabel}
         role="region"
         data-e2e="advertisement"
         aria-hidden="true"
       >
         <div
-          css={
+          className={styles.adContainer}
+          style={
             slotType === SLOT_TYPES.MPU
-              ? adStyles.ampMpu
-              : adStyles.ampLeaderboard
+              ? { /* MPU styles - need to convert from adStyles.ampMpu */ }
+              : { /* Leaderboard styles - need to convert from adStyles.ampLeaderboard */ }
           }
         >
-          <div css={styles.wrapper}>
+          <div className={styles.wrapper}>
             <AdContent
               dir={dir}
               label={label}
@@ -124,22 +121,23 @@ const AdWithPlaceholder = ({
 }: AdContentProps) => {
   return (
     <section
-      css={styles.section}
+      className={styles.section}
       aria-label={ariaLabel}
       role="region"
       data-e2e="advertisement"
       aria-hidden="true"
     >
       <div
-        css={
+        className={styles.adContainer}
+        style={
           slotType === SLOT_TYPES.MPU
-            ? adStyles.ampMpu
-            : adStyles.ampLeaderboard
+            ? { /* MPU styles */ }
+            : { /* Leaderboard styles */ }
         }
       >
-        <div css={styles.wrapper}>
+        <div className={styles.wrapper}>
           <div
-            css={styles.display}
+            className={styles.display}
             amp-access="toggles.ads.enabled"
             amp-access-hide="true"
           >

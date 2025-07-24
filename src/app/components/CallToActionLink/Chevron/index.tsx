@@ -1,10 +1,8 @@
-/** @jsx jsx */
-import { jsx } from '@emotion/react';
 import { use } from 'react';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import { LeftChevron, RightChevron } from '../../icons';
 import CallToActionLinkContext from '../CallToActionLinkContext';
-import styles from './index.styles';
+import styles from './index.module.css';
 
 type ChevronProps = {
   className?: string;
@@ -28,10 +26,12 @@ const Chevron = ({ className }: ChevronProps) => {
   const { size } = use(CallToActionLinkContext);
   const { dir } = use(ServiceContext);
   const isRtl = dir === 'rtl';
+  const chevronClasses = [className, ...getChevronCss(size)].filter(Boolean).join(' ');
+  
   return isRtl ? (
-    <LeftChevron className={className} css={getChevronCss(size)} />
+    <LeftChevron className={chevronClasses} />
   ) : (
-    <RightChevron className={className} css={getChevronCss(size)} />
+    <RightChevron className={chevronClasses} />
   );
 };
 

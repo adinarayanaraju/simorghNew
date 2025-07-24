@@ -1,0 +1,24 @@
+/* CSS Module converted from emotion styles */
+/* This file needs manual conversion from the original .styles.ts file */
+
+.section {
+  /* Default section styles */
+  display: block;
+  width: 100%;
+}
+
+.leaderboard {
+  /* Leaderboard ad styles */
+  height: 90px;
+  width: 728px;
+  margin: 0 auto;
+}
+
+.mpu {
+  /* MPU ad styles */
+  height: 250px;
+  width: 300px;
+  margin: 0 auto;
+}
+
+/* TODO: Add specific styles from the original adStyles */

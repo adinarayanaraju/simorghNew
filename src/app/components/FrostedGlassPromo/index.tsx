@@ -1,6 +1,4 @@
 /* eslint-disable jsx-a11y/anchor-has-content */
-/** @jsx jsx */
-import { jsx } from '@emotion/react';
 import React, { PropsWithChildren, use } from 'react';
 import pick from 'ramda/src/pick';
 import Lazyload from 'react-lazyload';
@@ -61,9 +59,9 @@ const FrostedGlassPromo = ({
 
   const promoText = (
     <React.Fragment>
-      <h3 css={styles.header}>
+      <h3 className={styles.header}>
         <a
-          css={theme => [
+          className={ [
             styles.anchor,
             {
               color: isAmp ? theme.palette.BLACK : theme.palette.WHITE,
@@ -87,9 +85,9 @@ const FrostedGlassPromo = ({
   // Anchors cannot be self-closing under the HTML spec
   /* eslint-disable react/self-closing-comp */
   return (
-    <div css={styles.componentWrapper} data-testid={`frosted-promo-${index}`}>
+    <div className={styles.componentWrapper} data-testid={`frosted-promo-${index}`}>
       <a
-        css={styles.clickableArea}
+        className={styles.clickableArea}
         href={relativeUrl}
         {...(eventTrackingData && clickTracker)}
         aria-hidden="true"
@@ -121,7 +119,7 @@ const FrostedGlassPromo = ({
         placeholder={
           // Placeholder always gets rendered on AMP
           <div
-            css={theme => [
+            className={ [
               styles.lazyloadPlaceholder,
               {
                 backgroundColor: isAmp

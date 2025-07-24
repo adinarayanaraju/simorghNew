@@ -1,0 +1,10 @@
+/* CSS Module converted from emotion styles */
+/* This file needs manual conversion from the original .styles.ts file */
+
+.adContainer {
+  /* Default ad container styles */
+  display: block;
+  width: 100%;
+}
+
+/* TODO: Add specific styles for MPU and Leaderboard from the original adStyles */
