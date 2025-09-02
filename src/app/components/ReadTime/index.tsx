@@ -11,6 +11,8 @@ type ReadTimeProps = {
   readTimeValue: number;
   className?: string;
   readTimeVariant?: string;
+  promoId?: string;
+  displayBlock?: boolean;
 };
 
 const DEFAULT_TRANSLATIONS = {
@@ -24,6 +26,8 @@ const DEFAULT_TRANSLATIONS = {
 const ReadTime = ({
   readTimeValue,
   readTimeVariant,
+  promoId,
+  displayBlock,
   className,
 }: ReadTimeProps) => {
   const showReadTime = readTimeVariant && readTimeVariant !== 'off';
@@ -55,14 +59,16 @@ const ReadTime = ({
   const minutesCopy = `${readTimePrefix}: ${readTimeValue} ${minutesLabel}`;
 
   const eventTrackingData: EventTrackingData = {
-    componentName: 'read-time-on-article',
+    // changed - only push once experiment is concluded - determine if this needs to be unique
+    componentName: 'read-time',
     sendOptimizelyEvents: true,
     experimentName: 'newswb_ws_article_read_time',
     experimentVariant: readTimeVariant,
     itemTracker: {
       label: `Read time: ${readTimeValue} ${minutesLabel}`,
       duration: readTimeInMiliseconds,
-      type: `read-time`,
+      type: 'read-time',
+      resourceId: promoId,
     },
   };
 
@@ -77,7 +83,10 @@ const ReadTime = ({
   return (
     <div
       className={className}
-      css={styles.readTimeContainer}
+      css={[
+        styles.readTimeContainer,
+        !displayBlock && styles.readTimeInlineStyles,
+      ]}
       {...viewRef}
       data-testid="read-time"
     >

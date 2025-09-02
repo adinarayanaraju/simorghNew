@@ -6,14 +6,27 @@ export default {
     css({
       color: palette.GREY_6,
     }),
-  readTimeContainer: ({ mq, spacings }: Theme) =>
+  readTimeContainer: () =>
     css({
-      margin: `0 ${spacings.FULL}rem ${spacings.DOUBLE}rem`,
-      [mq.GROUP_2_MIN_WIDTH]: {
-        margin: `0 ${spacings.DOUBLE}rem ${spacings.DOUBLE}rem`,
-      },
-      [mq.GROUP_4_MIN_WIDTH]: {
-        margin: `0 0 ${spacings.DOUBLE}rem`,
+      display: 'inline-block',
+      // margin: `0 ${spacings.FULL}rem ${spacings.DOUBLE}rem`,
+      // [mq.GROUP_2_MIN_WIDTH]: {
+      //   margin: `0 ${spacings.DOUBLE}rem ${spacings.DOUBLE}rem`,
+      // },
+      // [mq.GROUP_4_MIN_WIDTH]: {
+      //   margin: `0 0 ${spacings.DOUBLE}rem`,
+      // },
+    }),
+  readTimeInlineStyles: () =>
+    css({
+      paddingInlineStart: `0.5rem`,
+      '::before': {
+        content: '""',
+        display: `inline-block`,
+        border: `0.0625rem solid #8A8C8E`,
+        backgroundColor: '#8A8C8E',
+        marginRight: '8px',
+        verticalAlign: 'middle',
       },
     }),
   readTimePlaceholderControl: () =>

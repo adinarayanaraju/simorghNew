@@ -170,7 +170,12 @@ const HiearchicalGrid = ({
                   {promo.description}
                 </Promo.Body>
                 {!isLive ? (
-                  <Promo.Timestamp className="promo-timestamp">
+                  <Promo.Timestamp
+                    className="promo-timestamp"
+                    // For experiment
+                    {...(isFirstPromo && { displayBlock: false })}
+                    promoId={promo.id}
+                  >
                     {promo.lastPublished}
                   </Promo.Timestamp>
                 ) : null}
