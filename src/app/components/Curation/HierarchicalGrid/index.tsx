@@ -53,7 +53,11 @@ const HiearchicalGrid = ({
 
   const promoItems = summaries.slice(0, 12);
 
-  const buildPromoEventTrackingData = (promo: Summary, i: number) => {
+  const buildPromoEventTrackingData = (
+    promo: Summary,
+    i: number,
+    { readTime }: { readTime?: number } = {},
+  ) => {
     const itemTracker = {
       type: 'hierarchical-curation-grid-promo',
       text: promo.title,
@@ -62,6 +66,13 @@ const HiearchicalGrid = ({
       ...(promo.type && { mediaType: promo.type }),
       ...(promo.duration && {
         duration: moment.duration(promo.duration, 'seconds').asMilliseconds(),
+      }),
+      ...(readTime && {
+        label:
+          readTime === 1
+            ? `Read time: ${readTime} minute`
+            : `Read time: ${readTime} minutes`,
+        // duration: readTime * 60000,
       }),
     };
     return {
@@ -97,7 +108,9 @@ const HiearchicalGrid = ({
             (promo.type === 'photogallery' && `${photoGalleryTranslation}, `);
           const { isLive } = promo;
 
-          const promoEventTrackingData = buildPromoEventTrackingData(promo, i);
+          const promoEventTrackingData = buildPromoEventTrackingData(promo, i, {
+            readTime: promo?.readTime,
+          });
           const clickTrackerHandler = getClickTrackerHandler(
             promoEventTrackingData,
           );
