@@ -7,16 +7,16 @@
       {
         "summaries": [
           {
-            "type": "article",
+            "type": "link",
             "isLive": false,
-            "title": "Uvira: Ituze ryagarutse nyuma y'imirwano ya FARDC na Wazalendo",
-            "firstPublished": "2025-02-18T06:57:38.332Z",
-            "lastPublished": "2025-02-18T06:57:38.332Z",
-            "link": "https://www.bbc.com/gahuza/articles/c79d99en5w5o",
-            "imageUrl": "https://ichef.bbci.co.uk/ace/ws/{width}/cpsprodpb/0b4a/live/ea18bc70-edc3-11ef-9bbd-03ff63b375f6.jpg.webp",
-            "description": "Amakuru atandukanye avuga ko abarwanyi ba M23 bakomeje kumanuka bava i Bukavu basatira umujyi wa Uvira, ibyo aba barwanyi bo bataremeza.",
-            "imageAlt": "Umujyi wa Uvira uri ku kiyaga Tanganyika, ku ntera ya 26km uvuye i Bujumbura mu Burundi wambukiye ku mupaka wa Gatumba",
-            "id": "c79d99en5w5o"
+            "title": "My VJ IDT Asset",
+            "firstPublished": "",
+            "lastPublished": "",
+            "link": "https://www.bbc.com/gahuza/resources/idt-4f79d09b-655a-42f8-82b4-9b2ecebab611",
+            "imageUrl": "https://ichef.test.bbci.co.uk/ace/ws/{width}/cpsdevpb/e694/test/91413dd0-8818-11f0-b3f4-613a9b56827d.jpg.webp",
+            "imageAlt": "Phone",
+            "id": "https%3A%2F%2Fwww.bbc.com%2Fgahuza%2Fresources%2Fidt-4f79d09b-655a-42f8-82b4-9b2ecebab611",
+            "visualProminence": "NORMAL"
           },
           {
             "type": "article",
