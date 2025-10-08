@@ -7,6 +7,7 @@ import moment from 'moment';
 import path from 'ramda/src/path';
 import isMediaType from '#app/lib/utilities/isMedia';
 import { ReadTime } from '#app/components/ReadTime';
+import { extractId } from '#app/pages/HomePage/HomePage';
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
 import VisuallyHiddenText from '../../VisuallyHiddenText';
 import formatDuration from '../../../lib/utilities/formatDuration';
@@ -42,6 +43,7 @@ const HiearchicalGrid = ({
   isFirstCuration,
   eventTrackingData,
   readTimeVariant,
+  mostReadItemId,
 }: CurationGridProps) => {
   const { isAmp } = use(RequestContext);
   const { translations } = use(ServiceContext);
@@ -50,6 +52,9 @@ const HiearchicalGrid = ({
   const videoTranslation = path(['media', 'video'], translations);
   const photoGalleryTranslation = path(['media', 'photogallery'], translations);
   const durationTranslation = path(['media', 'duration'], translations);
+  const mostReadBadgeTranslation = (
+    translations.mostReadBadgeText || 'Most Read'
+  ).toUpperCase();
 
   if (!summaries || summaries.length < 3) return null;
 
@@ -119,6 +124,10 @@ const HiearchicalGrid = ({
             experimentVariant: readTimeVariant,
           });
 
+          const getPromoItemid = extractId(promo.id) ?? null;
+          const isMostReadStory =
+            mostReadItemId && getPromoItemid === mostReadItemId;
+
           return (
             <li
               key={promo.id}
@@ -169,6 +178,17 @@ const HiearchicalGrid = ({
                     </Promo.A>
                   ) : (
                     <Promo.A href={promo.link} {...clickTrackerHandler}>
+                      {isMostReadStory ? (
+                        <div
+                          css={
+                            isFirstPromo
+                              ? styles.mostReadBadgeLarge
+                              : styles.mostReadBadgeSmall
+                          }
+                        >
+                          {mostReadBadgeTranslation}
+                        </div>
+                      ) : null}
                       {isLive ? (
                         <LiveLabel
                           {...(isFirstPromo

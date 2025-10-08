@@ -10,12 +10,11 @@ import { Summary } from '#app/models/types/curationData';
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
 import isMediaType from '#app/lib/utilities/isMedia';
 import { ReadTime } from '#app/components/ReadTime';
+import { extractId } from '#app/pages/HomePage/HomePage';
 import VisuallyHiddenText from '../../VisuallyHiddenText';
 import { ServiceContext } from '../../../contexts/ServiceContext';
 import { RequestContext } from '../../../contexts/RequestContext';
-
 import LiveLabel from '../../LiveLabel';
-
 import styles from './index.styles';
 
 const CurationPromo = ({
@@ -33,6 +32,7 @@ const CurationPromo = ({
   readTime,
   eventTrackingData,
   readTimeVariant,
+  mostReadItemId,
   position,
 }: Summary) => {
   const { isAmp, isLite } = use(RequestContext);
@@ -43,6 +43,7 @@ const CurationPromo = ({
   const photoGalleryTranslation = path(['media', 'photogallery'], translations);
   const durationTranslation = path(['media', 'duration'], translations);
   const duration = moment.duration(mediaDuration, 'seconds');
+  const mostReadBadgeTranslation = translations.mostReadBadgeText || 'Hello';
 
   const separator = ',';
 
@@ -62,6 +63,9 @@ const CurationPromo = ({
     experimentName: 'newswb_ws_homepage_read_time',
     experimentVariant: readTimeVariant,
   });
+
+  const getPromoItemId = extractId(id) ?? null;
+  const isMostReadStory = mostReadItemId && getPromoItemId === mostReadItemId;
 
   return (
     <Promo css={styles.promo} className="">
@@ -95,6 +99,9 @@ const CurationPromo = ({
           </Promo.A>
         ) : (
           <Promo.A href={link} {...clickTrackerHandler}>
+            {isMostReadStory ? (
+              <div css={styles.mostReadBadge}>{mostReadBadgeTranslation}</div>
+            ) : null}
             {isLive ? <LiveLabel>{title}</LiveLabel> : title}
           </Promo.A>
         )}

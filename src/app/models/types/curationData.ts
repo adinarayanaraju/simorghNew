@@ -30,6 +30,7 @@ export interface Summary extends BaseSummary {
   readTime?: number;
   eventTrackingData?: EventTrackingData;
   visualProminence?: VisualProminence | string;
+  mostReadItemId?: string | null;
   readTimeVariant?: string | null;
 }
 
@@ -90,5 +91,7 @@ export interface Curation extends BaseCuration {
   curationLength?: number;
   nthCurationByStyleAndProminence?: number;
   renderVisuallyHiddenH2Title?: boolean;
+  mostReadItemId?: string | null;
+  mostReadBadgeText?: string;
   readTimeVariant?: string | null;
 }

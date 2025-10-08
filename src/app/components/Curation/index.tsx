@@ -70,6 +70,7 @@ export default ({
   renderVisuallyHiddenH2Title = false,
   curationId,
   readTimeVariant,
+  mostReadItemId,
   mediaCollection,
 }: Curation) => {
   const componentName = getComponentName({
@@ -245,6 +246,7 @@ export default ({
                 headingLevel={3}
                 isFirstCuration={isFirstCuration}
                 eventTrackingData={eventTrackingData}
+                mostReadItemId={mostReadItemId}
                 readTimeVariant={readTimeVariant}
               />
             </div>
@@ -256,6 +258,7 @@ export default ({
               headingLevel={2} // if there is only one curation, all promos should be h2, and no subheading
               isFirstCuration={isFirstCuration}
               eventTrackingData={eventTrackingData}
+              mostReadItemId={mostReadItemId}
               readTimeVariant={readTimeVariant}
             />
           </div>
