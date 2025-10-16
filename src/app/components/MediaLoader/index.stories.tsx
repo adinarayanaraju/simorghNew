@@ -1,15 +1,16 @@
-import React from 'react';
-import { PageTypes, Services } from '#app/models/types/global';
 import { RequestContextProvider } from '#app/contexts/RequestContext';
+import { PageTypes, Services } from '#app/models/types/global';
+import React from 'react';
 import MediaLoaderComponent from '.';
 import {
   aresMediaBlocks,
   aresMediaPortraitBlocks,
   videoClipMediaBlocks,
   legacyMediaBlock,
+  aresMediaBlockWithTranscript,
 } from './fixture';
-import { MediaBlock } from './types';
 import readme from './README.md';
+import { MediaBlock } from './types';
 
 type Props = {
   pageType: PageTypes;
@@ -33,10 +34,24 @@ const Component = ({ service, pageType, blocks }: Props) => (
 export default {
   title: 'Components/MediaLoader',
   Component,
+  argTypes: {
+    hasTranscript: {
+      options: [true, false],
+      control: { type: 'radio' },
+    },
+  },
   parameters: {
     docs: { readme },
   },
 };
+
+export const MediaLoaderWithTranscript = () => (
+  <Component
+    service="pidgin"
+    pageType="article"
+    blocks={aresMediaBlockWithTranscript as MediaBlock[]}
+  />
+);
 
 export const Landscape = () => (
   <Component

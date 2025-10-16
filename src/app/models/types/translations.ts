@@ -6,6 +6,10 @@ export interface Translations {
     nextPage: string;
     pageXOfY: string;
   };
+  transcript?: {
+    readTranscript: string;
+    disclaimer: string;
+  };
   ads: {
     advertisementLabel: string;
   };
@@ -122,6 +126,8 @@ export interface Translations {
     };
   };
   media: {
+    sustainabilitySignpost?: string;
+    loadVideo?: string;
     noJs?: string;
     contentExpired?: string;
     contentNotYetAvailable?: string;

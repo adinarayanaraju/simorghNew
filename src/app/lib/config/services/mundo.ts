@@ -90,6 +90,11 @@ export const service: DefaultServiceConfig = {
         nextPage: 'Siguiente',
         pageXOfY: 'Página {x} de {y}',
       },
+      transcript: {
+        readTranscript: 'Read transcript',
+        disclaimer:
+          ' This transcript has been reviewed by a journalist, it was generated with AI (Artificial Intelligence).',
+      },
       ads: {
         advertisementLabel: 'Publicidad',
       },
@@ -255,6 +260,9 @@ export const service: DefaultServiceConfig = {
         },
       },
       media: {
+        sustainabilitySignpost:
+          'Ayude a reducir su uso de energía y datos al no reproducir contenido de video.',
+        loadVideo: 'Cargar vídeo',
         noJs: 'Para ver este contenido, favor activar JavaScript, o intentar con otro navegador',
         contentExpired: 'Este contenido ya no está disponible.',
         contentNotYetAvailable: 'Este programa todavía no está disponible.',
