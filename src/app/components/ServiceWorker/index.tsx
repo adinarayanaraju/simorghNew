@@ -48,6 +48,29 @@ export default () => {
     }
   }, [swPath, service]);
 
+  useEffect(() => {
+    if (!onClient()) return undefined;
+
+    const handleOnline = () => {
+      // eslint-disable-next-line no-console
+      console.log('[Client] Online event detected, posting message to SW');
+      if (navigator.serviceWorker.controller) {
+        navigator.serviceWorker.controller.postMessage(
+          'PROCESS_ANALYTICS_QUEUE',
+        );
+      } else {
+        // eslint-disable-next-line no-console
+        console.log('[Client] No service worker controller found');
+      }
+    };
+
+    window.addEventListener('online', handleOnline);
+
+    return () => {
+      window.removeEventListener('online', handleOnline);
+    };
+  }, []);
+
   return isAmp && swPath ? (
     <>
       <AmpHead />
