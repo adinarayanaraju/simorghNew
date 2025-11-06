@@ -67,7 +67,9 @@ describe('Related Topics', () => {
         <WithContexts>
           <RelatedTopics topics={[{ topicName: 'topic', topicId: '123' }]} />
         </WithContexts>,
-        { service: 'mundo' },
+        {
+          service: 'mundo',
+        },
       );
       expect(container).toMatchSnapshot();
     });
@@ -84,7 +86,9 @@ describe('Related Topics', () => {
           />
           ,
         </WithContexts>,
-        { service: 'mundo' },
+        {
+          service: 'mundo',
+        },
       );
       expect(container).toMatchSnapshot();
     });
@@ -94,7 +98,9 @@ describe('Related Topics', () => {
         <WithContexts service="pidgin">
           <RelatedTopics topics={[topic]} />
         </WithContexts>,
-        { service: 'pidgin' },
+        {
+          service: 'pidgin',
+        },
       );
 
       expect(getByText(topic.topicName)).toHaveAttribute(
@@ -108,7 +114,9 @@ describe('Related Topics', () => {
         <WithContexts service="cymrufyw">
           <RelatedTopics topics={[topic]} />
         </WithContexts>,
-        { service: 'cymrufyw' },
+        {
+          service: 'cymrufyw',
+        },
       );
 
       expect(getByText(topic.topicName)).toHaveAttribute(

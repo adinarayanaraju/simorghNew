@@ -42,7 +42,7 @@ type Props = {
 };
 
 const RelatedContentSection = ({ content, experimentProps }: Props) => {
-  const { translations, script, service } = use(ServiceContext);
+  const { translations } = use(ServiceContext);
 
   const {
     palette: { GREY_2 },
@@ -114,12 +114,7 @@ const RelatedContentSection = ({ content, experimentProps }: Props) => {
       role="region"
       data-e2e={LABEL_ID}
     >
-      <SectionLabel
-        labelId={LABEL_ID}
-        backgroundColor={GREY_2}
-        script={script}
-        service={service}
-      >
+      <SectionLabel labelId={LABEL_ID} backgroundColor={GREY_2}>
         {title}
       </SectionLabel>
       {hasSingleContent ? (

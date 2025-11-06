@@ -2,13 +2,9 @@ import React from 'react';
 import { suppressPropWarnings } from '#psammead/psammead-test-helpers/src';
 import Image from '#psammead/psammead-image/src';
 import { render } from '../../../../components/react-testing-library-with-providers';
-import arabic from '../../../../components/ThemeProvider/fontScripts/arabic';
-import latin from '../../../../components/ThemeProvider/fontScripts/latin';
 import Bulletin from '.';
 
 const BulletinComponent = ({
-  script,
-  service,
   isLive,
   mediaType,
   ctaText,
@@ -43,8 +39,6 @@ const BulletinComponent = ({
   );
   return (
     <Bulletin
-      script={script}
-      service={service}
       image={image}
       mediaType={mediaType}
       headlineText={headlineText}
@@ -66,8 +60,6 @@ describe('Bulletin', () => {
   it('should render audio correctly', () => {
     const { container } = render(
       <BulletinComponent
-        script={latin}
-        service="news"
         mediaType="audio"
         ctaText="Listen"
         ariaId="https://bbc.co.uk"
@@ -79,8 +71,6 @@ describe('Bulletin', () => {
   it('should render audio correctly with lang prop passed in', () => {
     const { container } = render(
       <BulletinComponent
-        script={arabic}
-        service="arabic"
         mediaType="audio"
         ctaText="Listen"
         dir="rtl"
@@ -95,8 +85,6 @@ describe('Bulletin', () => {
   it('should render video correctly', () => {
     const { container } = render(
       <BulletinComponent
-        script={latin}
-        service="news"
         mediaType="video"
         ctaText="Watch"
         ariaId="https://bbc.co.uk"
@@ -108,8 +96,6 @@ describe('Bulletin', () => {
   it('should render live audio correctly', () => {
     const { container } = render(
       <BulletinComponent
-        script={latin}
-        service="news"
         mediaType="audio"
         ctaText="Listen"
         ariaId="https://bbc.co.uk"
@@ -122,8 +108,6 @@ describe('Bulletin', () => {
   it('should render live video correctly', () => {
     const { container } = render(
       <BulletinComponent
-        script={latin}
-        service="news"
         mediaType="video"
         ctaText="Watch"
         ariaId="https://bbc.co.uk"
@@ -136,8 +120,6 @@ describe('Bulletin', () => {
   it('should render radio bulletin without summary correctly', () => {
     const { container } = render(
       <BulletinComponent
-        script={latin}
-        service="news"
         mediaType="audio"
         ctaText="Listen"
         ariaId="https://bbc.co.uk"
@@ -150,12 +132,7 @@ describe('Bulletin', () => {
   // the below test is a temporary test for the a11y nested span's bug experienced in TalkBack, refer to the following issue: https://github.com/bbc/simorgh/issues/9652
   it('should render radio bulletin without ariaId', () => {
     const { container } = render(
-      <BulletinComponent
-        script={latin}
-        service="news"
-        mediaType="audio"
-        ctaText="Listen"
-      />,
+      <BulletinComponent mediaType="audio" ctaText="Listen" />,
     );
     expect(container).toMatchSnapshot();
   });
