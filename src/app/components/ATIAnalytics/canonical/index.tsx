@@ -60,6 +60,13 @@ const CanonicalATIAnalytics = ({
   }, [atiPageViewUrl, reverbBeaconConfig]);
 
   const liteSiteReverbURL = reverbUrlHelper.getLitePageViewUrl(reverbParams);
+  const operaMiniPageViewReverbURL =
+    reverbUrlHelper.getOperaMiniPageViewUrl(reverbParams);
+
+  console.log('###################');
+  console.log('atiPageViewUrlString');
+  console.log(operaMiniPageViewReverbURL);
+  console.log('###################');
 
   return (
     <>
@@ -72,7 +79,7 @@ const CanonicalATIAnalytics = ({
         })}
       {!isLite &&
         addScript({
-          script: sendPageViewBeaconOperaMini(atiPageViewUrlString),
+          script: sendPageViewBeaconOperaMini(operaMiniPageViewReverbURL),
           nonce,
         })}
       {renderNoScriptTrackingPixel(reverbParams)}
