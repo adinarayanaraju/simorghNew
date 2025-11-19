@@ -2241,10 +2241,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@bbc/reverb-url-helper@https://mybbc-analytics.files.bbci.co.uk/reverb-url-helper/bbc-reverb-url-helper-1.2.0.tgz":
-  version: 1.2.0
-  resolution: "@bbc/reverb-url-helper@https://mybbc-analytics.files.bbci.co.uk/reverb-url-helper/bbc-reverb-url-helper-1.2.0.tgz"
-  checksum: 10/59466b651cc4a02db68df5d712c65960004ef10a4208115df386c1b6aa2c54c7fc50af4914e4a743a6d1292fca5b0cc12bcfe35d977921327d991cda3a92452c
+"@bbc/reverb-url-helper@https://static.test.files.bbci.co.uk/ws/simorgh2-preview-assets/public/static/js/reverb/bbc-reverb-url-helper-2.1.0.tgz":
+  version: 2.1.0
+  resolution: "@bbc/reverb-url-helper@https://static.test.files.bbci.co.uk/ws/simorgh2-preview-assets/public/static/js/reverb/bbc-reverb-url-helper-2.1.0.tgz"
+  checksum: 10/38a6603476a28948d0af95cd59633575b882ba9fb33cf69c5ddb6d514d2dc1ed25a9ec1882666588d256c698addb5b2809b6959cecf5a0c14dc1daec80633ff5
   languageName: node
   linkType: hard
 
@@ -16825,7 +16825,7 @@ __metadata:
     "@babel/preset-react": "npm:7.28.5"
     "@babel/preset-typescript": "npm:7.28.5"
     "@babel/runtime": "npm:7.28.4"
-    "@bbc/reverb-url-helper": "https://mybbc-analytics.files.bbci.co.uk/reverb-url-helper/bbc-reverb-url-helper-1.2.0.tgz"
+    "@bbc/reverb-url-helper": "https://static.test.files.bbci.co.uk/ws/simorgh2-preview-assets/public/static/js/reverb/bbc-reverb-url-helper-2.1.0.tgz"
     "@bbc/web-vitals": "npm:2.5.3"
     "@cypress/webpack-preprocessor": "npm:7.0.1"
     "@emotion/babel-plugin": "npm:11.13.5"
