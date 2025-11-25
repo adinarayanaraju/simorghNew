@@ -68,11 +68,6 @@ const CanonicalATIAnalytics = ({
   const operaMiniPageViewReverbURL =
     reverbUrlHelper.getOperaMiniPageViewUrl(reverbParams);
 
-  console.log('###################');
-  console.log('atiPageViewUrlString');
-  console.log(operaMiniPageViewReverbURL);
-  console.log('###################');
-
   return (
     <>
       {addScript({ script: addSendStaticBeaconToWindow(), nonce })}
