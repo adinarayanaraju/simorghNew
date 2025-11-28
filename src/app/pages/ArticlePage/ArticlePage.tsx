@@ -21,6 +21,7 @@ import SocialEmbedContainer from '#containers/SocialEmbed';
 import MediaLoader from '#app/components/MediaLoader';
 import { MediaBlock } from '#app/components/MediaLoader/types';
 import { PHOTO_GALLERY_PAGE, STORY_PAGE } from '#app/routes/utils/pageTypes';
+import FeaturesAnalysis from '#containers/CpsFeaturesAnalysis';
 
 import {
   getArticleId,
@@ -49,6 +50,8 @@ import { Recommendation } from '#app/models/types/onwardJourney';
 import ScrollablePromo from '#components/ScrollablePromo';
 import Recommendations from '#app/components/Recommendations';
 import { ReadTimeArticleExperiment as ReadTime } from '#app/components/ReadTime';
+import { MostReadData } from '#app/components/MostRead/types';
+import TopStoriesSection from './PagePromoSections/TopStoriesSection';
 import ElectionBanner from './ElectionBanner';
 import ImageWithCaption from '../../components/ImageWithCaption';
 import AdContainer from '../../components/Ad';
@@ -166,10 +169,160 @@ const getMpuComponent =
   (allowAdvertising: boolean) => (props: ComponentToRenderProps) =>
     allowAdvertising ? <AdContainer {...props} slotType="mpu" /> : null;
 
-const getWsojComponent = (
-  props: ComponentToRenderProps & { data: Recommendation[] },
-) => <Recommendations data={props.data} />;
+const getWsojComponent = ({
+  data,
+  blocks,
+  topStoriesContent,
+  featuresContent,
+  referrerVariant,
+  referrerExperimentName,
+}: {
+  data: Recommendation[];
+  blocks: OptimoBlock[];
+  topStoriesContent?: unknown;
+  featuresContent?: unknown;
+  referrerVariant?: string;
+  referrerExperimentName?: string;
+}) => (
+  <Recommendations
+    data={data}
+    blocks={blocks}
+    topStoriesContent={topStoriesContent}
+    featuresContent={featuresContent}
+    referrerVariant={referrerVariant}
+    {...(referrerVariant && {
+      experimentProps: {
+        sendOptimizelyEvents: true,
+        experimentName: referrerExperimentName,
+        experimentVariant: referrerVariant,
+      },
+    })}
+  />
+);
+const getUnderArticleComponents = ({
+  referrerVariant,
+  referrerExperimentName,
+  topStoriesData,
+  featuresData,
+  articleBlocks,
+  grey2,
+  mostReadData,
+  showRelatedTopics,
+  pageStyles,
+}: {
+  referrerVariant: string;
+  referrerExperimentName: string;
+  topStoriesData: unknown;
+  featuresData: unknown;
+  articleBlocks: OptimoBlock[];
+  grey2: string;
+  mostReadData: MostReadData;
+  showRelatedTopics: boolean;
+  pageStyles: Record<string, any>;
+}) => {
+  const relatedContent = (
+    <div key="relatedContent" css={pageStyles.hideOnDesktop}>
+      <RelatedContentSection
+        content={articleBlocks}
+        {...(referrerVariant && {
+          experimentProps: {
+            sendOptimizelyEvents: true,
+            experimentName: referrerExperimentName,
+            experimentVariant: referrerVariant,
+          },
+        })}
+      />
+    </div>
+  );
 
+  const topStoriesArray = Array.isArray(topStoriesData) ? topStoriesData : [];
+
+  const topStoriesComponent =
+    topStoriesArray.length > 0 ? (
+      <div key="topStories" css={pageStyles.hideOnDesktop}>
+        <TopStoriesSection
+          content={topStoriesArray}
+          {...(referrerVariant && {
+            experimentProps: {
+              sendOptimizelyEvents: true,
+              experimentName: referrerExperimentName,
+              experimentVariant: referrerVariant,
+            },
+          })}
+        />
+      </div>
+    ) : null;
+
+  const featuresComponent = featuresData ? (
+    <div key="features" css={pageStyles.hideOnDesktop}>
+      <FeaturesAnalysis
+        content={featuresData}
+        parentColumns={{}}
+        sectionLabelBackground={grey2}
+        {...(referrerVariant && {
+          experimentProps: {
+            sendOptimizelyEvents: true,
+            experimentName: referrerExperimentName,
+            experimentVariant: referrerVariant,
+          },
+        })}
+      />
+    </div>
+  ) : null;
+  const mostReadComponent = (
+    <div key="mostRead" css={pageStyles.hideOnDesktop}>
+      <MostRead
+        data={mostReadData}
+        columnLayout="multiColumn"
+        size="default"
+        headingBackgroundColour={grey2}
+        mobileDivider={showRelatedTopics}
+        eventTrackingData={{
+          componentName: 'most-read',
+          ...(referrerVariant && {
+            sendOptimizelyEvents: true,
+            experimentName: referrerExperimentName,
+            experimentVariant: referrerVariant,
+          }),
+        }}
+      />
+    </div>
+  );
+  if (
+    referrerVariant === 'control' ||
+    referrerVariant === 'off' ||
+    referrerVariant === 'search'
+  ) {
+    return [
+      relatedContent,
+      topStoriesComponent,
+      featuresComponent,
+      mostReadComponent,
+    ].filter(Boolean);
+  }
+  if (referrerVariant === 'social') {
+    return [
+      featuresComponent,
+      relatedContent,
+      topStoriesComponent,
+      mostReadComponent,
+    ].filter(Boolean);
+  }
+  if (referrerVariant === 'direct') {
+    return [
+      topStoriesComponent,
+      relatedContent,
+      featuresComponent,
+      mostReadComponent,
+    ].filter(Boolean);
+  }
+  return [
+    relatedContent,
+    topStoriesComponent,
+    featuresComponent,
+    mostReadComponent,
+  ].filter(Boolean);
+};
 const DisclaimerWithPaddingOverride = (props: ComponentToRenderProps) => (
   <Disclaimer {...props} increasePaddingOnDesktop={false} />
 );
@@ -232,6 +385,14 @@ const ArticlePage = ({ pageData }: { pageData: Article }) => {
     palette: { GREY_2, WHITE },
   } = useTheme();
 
+  // Detect desktop on first load
+  const [isDesktopInitial] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return window.innerWidth >= 1008;
+    }
+    return false;
+  });
+
   // EXPERIMENT: Article Read Time 2
   const readTimeExperimentName = 'newswb_ws_article_read_time_2';
   const readTimeExperimentVariant = useOptimizelyVariation({
@@ -246,6 +407,14 @@ const ArticlePage = ({ pageData }: { pageData: Article }) => {
     experimentType: ExperimentType.CLIENT_SIDE,
   });
 
+  // EXPERIMENT: Referrer Experiment
+  const referrerExperimentName = 'newswb_ws_oj_by_referrer';
+  let referrerVariant = useOptimizelyVariation({
+    experimentName: referrerExperimentName,
+    experimentType: ExperimentType.CLIENT_SIDE,
+  });
+  referrerVariant = 'adaptive_social'; // TEMP override
+  referrerVariant = isDesktopInitial ? 'off' : referrerVariant; // switches off experiment if desktop width is detected
   const allowAdvertising = pageData?.metadata?.allowAdvertising ?? false;
   const adcampaign = pageData?.metadata?.adCampaignKeyword;
 
@@ -266,6 +435,8 @@ const ArticlePage = ({ pageData }: { pageData: Article }) => {
   const aboutTags = getAboutTags(pageData);
   const topics = pageData?.metadata?.topics ?? [];
   const blocks = pageData?.content?.model?.blocks ?? [];
+  const topStoriesContent = pageData?.secondaryColumn?.topStories;
+  const featuresContent = pageData?.secondaryColumn?.features;
   const startsWithHeading = blocks?.[0]?.type === 'headline' || false;
   const bylineBlock = blocks.find(
     block => block.type === 'byline',
@@ -351,7 +522,14 @@ const ArticlePage = ({ pageData }: { pageData: Article }) => {
     group: gist,
     links: ScrollablePromo,
     mpu: getMpuComponent(allowAdvertising),
-    wsoj: getWsojComponent,
+    wsoj: ({ data }: { data: Recommendation[] }) =>
+      getWsojComponent({
+        data,
+        blocks,
+        topStoriesContent,
+        featuresContent,
+        referrerVariant,
+      }),
     disclaimer: DisclaimerWithPaddingOverride,
     podcastPromo: getPodcastPromoComponent(podcastPromoEnabled),
     ...(showContinueReadingButton && {
@@ -459,46 +637,78 @@ const ArticlePage = ({ pageData }: { pageData: Article }) => {
               tagBackgroundColour={WHITE}
             />
           )}
-          <RelatedContentSection
-            content={blocks}
-            // EXPERIMENT: Time of Day Experiment
-            {...(timeOfDayExperimentVariant && {
-              experimentProps: {
-                sendOptimizelyEvents: true,
-                experimentName: timeOfDayExperimentName,
-                experimentVariant: timeOfDayExperimentVariant,
-              },
-            })}
-          />
         </div>
         {!isApp && !isPGL && (
           <SecondaryColumn
             pageData={pageData}
+            // EXPERIMENT: Referrer Experiment
+            referrerVariant={referrerVariant}
+            referrerExperimentName={referrerExperimentName}
             // EXPERIMENT: Time of Day Experiment
-            experimentVariant={timeOfDayExperimentVariant}
+            timeOfDayExperimentVariant={timeOfDayExperimentVariant}
             timeOfDayExperimentName={timeOfDayExperimentName}
           />
         )}
       </div>
-      {!isApp && !isPGL && (
-        <MostRead
-          css={styles.mostReadSection}
-          data={mostReadInitialData}
-          columnLayout="multiColumn"
-          size="default"
-          headingBackgroundColour={GREY_2}
-          mobileDivider={showTopics}
-          // EXPERIMENT: Time of Day Experiment
-          eventTrackingData={{
-            componentName: 'most-read',
-            ...(timeOfDayExperimentVariant && {
-              sendOptimizelyEvents: true,
-              experimentName: timeOfDayExperimentName,
-              experimentVariant: timeOfDayExperimentVariant,
-            }),
-          }}
-        />
-      )}
+
+      <div css={styles.hideBelowDesktop}>
+        <div css={styles.underArticleGrid}>
+          <div css={{ gridColumn: '1 / span 12' }}>
+            <RelatedContentSection
+              content={blocks}
+              {...(timeOfDayExperimentVariant && {
+                experimentProps: {
+                  sendOptimizelyEvents: true,
+                  experimentName: timeOfDayExperimentName,
+                  experimentVariant: timeOfDayExperimentVariant,
+                },
+              })}
+              {...(referrerVariant && {
+                experimentProps: {
+                  sendOptimizelyEvents: true,
+                  experimentName: referrerExperimentName,
+                  experimentVariant: referrerVariant,
+                },
+              })}
+            />
+          </div>
+          <div css={{ gridColumn: '1 / span 12' }}>
+            <MostRead
+              data={mostReadInitialData}
+              columnLayout="multiColumn"
+              size="default"
+              headingBackgroundColour={GREY_2}
+              mobileDivider={showTopics}
+              eventTrackingData={{
+                componentName: 'most-read',
+                ...(timeOfDayExperimentVariant && {
+                  sendOptimizelyEvents: true,
+                  experimentName: timeOfDayExperimentName,
+                  experimentVariant: timeOfDayExperimentVariant,
+                }),
+                ...(referrerVariant && {
+                  sendOptimizelyEvents: true,
+                  experimentName: referrerExperimentName,
+                  experimentVariant: referrerVariant,
+                }),
+              }}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Under-article components for mobile/tablet only */}
+      {getUnderArticleComponents({
+        referrerVariant: referrerVariant || '',
+        referrerExperimentName: referrerExperimentName || '',
+        topStoriesData: topStoriesContent,
+        featuresData: featuresContent,
+        articleBlocks: blocks,
+        grey2: GREY_2,
+        mostReadData: mostReadInitialData,
+        showRelatedTopics: showTopics,
+        pageStyles: styles,
+      }).map(component => component)}
     </div>
   );
 };

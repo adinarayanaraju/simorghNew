@@ -8,14 +8,12 @@ import { Recommendation } from '#app/models/types/onwardJourney';
 import RecommendationsImage from '../RecommendationsPromoImage';
 import styles from './index.styles';
 
-const eventTrackingData = {
-  componentName: 'midarticle-mostread',
-};
-
 const RecommendationsItem = ({
   recommendation,
+  eventTrackingData,
 }: {
   recommendation: Recommendation | null;
+  eventTrackingData?: Record<string, unknown>;
 }) => {
   const { isLite } = use(RequestContext);
 
