@@ -38,6 +38,8 @@ import ReverbTemplate from '#src/server/Document/Renderers/ReverbTemplate';
 import { PageTypes } from '#app/models/types/global';
 import ComponentTracking from '#src/server/Document/Renderers/ComponentTracking';
 import addOperaMiniClassScript from '#app/lib/utilities/addOperaMiniClassScript';
+import addPlatformToRequestChainHeader from '#src/server/utilities/addPlatformToRequestChainHeader';
+import { cspHeaderResponseForNextDocumentContext } from '#nextjs/utilities/cspHeaderResponse';
 import removeSensitiveHeaders from '../utilities/removeSensitiveHeaders';
 import derivePageType from '../utilities/derivePageType';
 
@@ -83,6 +85,27 @@ const handleServerLogging = ({
   }
 };
 
+const LOCALHOST_DOMAINS = ['localhost', '127.0.0.1'];
+
+const addServiceChainAndCspHeaders = async (ctx: DocumentContext) => {
+  ctx.res?.setHeader(
+    'req-svc-chain',
+    addPlatformToRequestChainHeader({
+      headers: ctx.req?.headers as unknown as Headers,
+    }),
+  );
+
+  const hostname = ctx.req?.headers.host || '';
+
+  const isLocalhost = LOCALHOST_DOMAINS.includes(hostname.split(':')?.[0]);
+
+  const PRODUCTION_ONLY = !isLocalhost && process.env.NODE_ENV === 'production';
+
+  if (PRODUCTION_ONLY) {
+    await cspHeaderResponseForNextDocumentContext({ ctx });
+  }
+};
+
 type DocProps = {
   clientSideEnvVariables: EnvConfig;
   css: string;
@@ -102,6 +125,8 @@ export default class AppDocument extends Document<DocProps> {
     const pageType = derivePageType(url);
 
     const { isApp, isAmp, isLite } = getPathExtension(url);
+
+    await addServiceChainAndCspHeaders(ctx);
 
     const cache = createCache({ key: 'css' });
     const { extractCritical } = createEmotionServer(cache);
