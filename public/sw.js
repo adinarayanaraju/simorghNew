@@ -7,14 +7,31 @@ const version = 'v0.3.0';
 const cacheName = 'simorghCache_v1';
 
 const service = self.location.pathname.split('/')[1];
-const hasOfflinePageFunctionality = false;
+const hasOfflinePageFunctionality = true;
 const OFFLINE_PAGE = `/${service}/offline`;
 
 self.addEventListener('install', event => {
-  event.waitUntil(async () => {
-    const cache = await caches.open(cacheName);
-    if (hasOfflinePageFunctionality) await cache.add(OFFLINE_PAGE);
-  });
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(cacheName);
+      if (hasOfflinePageFunctionality) {
+        const offlinePageUrl = new URL(OFFLINE_PAGE, self.location.origin).href;
+        try {
+          const response = await fetch(offlinePageUrl);
+          if (!response || !response.ok) {
+            throw new Error(
+              `Failed to fetch offline page: ${response.status} ${response.statusText}`,
+            );
+          }
+          await cache.put(offlinePageUrl, response);
+        } catch (error) {
+          // eslint-disable-next-line no-console
+          console.error(`Failed to cache offline page: ${error.message}`);
+        }
+      }
+    })(),
+  );
+  self.skipWaiting();
 });
 
 const CACHEABLE_FILES = [
@@ -74,20 +91,61 @@ const fetchEventHandler = async event => {
       })(),
     );
   } else if (hasOfflinePageFunctionality && event.request.mode === 'navigate') {
-    event.respondWith(async () => {
-      try {
-        const preloadResponse = await event.preloadResponse;
-        if (preloadResponse) {
-          return preloadResponse;
+    event.respondWith(
+      (async () => {
+        try {
+          const preloadResponse = await event.preloadResponse;
+          if (preloadResponse) {
+            return preloadResponse;
+          }
+          const networkResponse = await fetch(event.request);
+          return networkResponse;
+        } catch (error) {
+          // eslint-disable-next-line no-console
+          console.error(
+            `Network request failed: ${error.message}, serving offline page`,
+          );
+          const cache = await caches.open(cacheName);
+          const offlinePageUrl = new URL(OFFLINE_PAGE, self.location.origin)
+            .href;
+          const cachedResponse = await cache.match(offlinePageUrl);
+          if (cachedResponse) {
+            return cachedResponse;
+          }
+          try {
+            const freshOfflineResponse = await fetch(offlinePageUrl);
+            if (freshOfflineResponse && freshOfflineResponse.ok) {
+              const clonedResponse = freshOfflineResponse.clone();
+              cache.put(offlinePageUrl, freshOfflineResponse);
+              return clonedResponse;
+            }
+            // eslint-disable-next-line no-console
+            console.error(
+              `Failed to fetch offline page, status: ${freshOfflineResponse ? freshOfflineResponse.status : 'unknown'}`,
+            );
+            return new Response(
+              'You are offline and the offline page could not be retrieved.',
+              {
+                status: 503,
+                headers: { 'Content-Type': 'text/plain' },
+              },
+            );
+          } catch (offlineError) {
+            // eslint-disable-next-line no-console
+            console.error(
+              `Error fetching offline page: ${offlineError.message}`,
+            );
+            return new Response(
+              'You are offline and the offline page could not be retrieved.',
+              {
+                status: 503,
+                headers: { 'Content-Type': 'text/plain' },
+              },
+            );
+          }
         }
-        const networkResponse = await fetch(event.request);
-        return networkResponse;
-      } catch (error) {
-        const cache = await caches.open(cacheName);
-        const cachedResponse = await cache.match(OFFLINE_PAGE);
-        return cachedResponse;
-      }
-    });
+      })(),
+    );
   }
   return;
 };
