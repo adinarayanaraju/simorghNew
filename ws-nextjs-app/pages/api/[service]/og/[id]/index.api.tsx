@@ -1,5 +1,5 @@
 /* eslint-disable import/prefer-default-export */
-import React from 'react';
+import type { ReactNode } from 'react';
 import { LIVE_LIGHT } from '#app/components/ThemeProvider/palette';
 import { REITH_FONTS_DIR } from '#app/components/ThemeProvider/fontFaces';
 import { Services } from '#app/models/types/global';
@@ -24,6 +24,7 @@ import {
   SERVER_SIDE_REQUEST_FAILED,
 } from '#app/lib/logger.const';
 import sharp from 'sharp';
+import { NextApiRequest, NextApiResponse } from 'next';
 import Badge from '../Badge';
 import {
   extractArticleData,
@@ -57,9 +58,9 @@ const getPageType = (id: string) => {
 const NON_LATIN_SERVICES: Services[] = ['arabic', 'hindi'] as const;
 
 type SVGBadgesMap = {
-  [S in (typeof NON_LATIN_SERVICES)[number]]: Record<
+  [_S in (typeof NON_LATIN_SERVICES)[number]]: Record<
     'Live' | 'MostRead' | 'TopStories',
-    () => React.ReactNode
+    () => ReactNode
   >;
 };
 
@@ -84,27 +85,25 @@ const compressArrayBuffer = async (
   return new Uint8Array(compressedBuffer).buffer;
 };
 
-export async function GET(
-  req: Request,
-  { params }: { params: { id: string; service: Services } },
+export default async function handler(
+  req: NextApiRequest,
+  res: NextApiResponse,
 ) {
   const { searchParams, pathname } = new URL(
     req.url ?? '',
-    `https://${req.headers.get('host')}`,
+    `https://${req.headers.host}`,
   );
 
   try {
-    // https://nextjs.org/docs/messages/sync-dynamic-apis
-    const { id, service } = await params;
-
-    if (!id || !service) return responseNotFound({ pathname });
+    const { id, service } = req.query as { id: string; service: Services };
+    if (!id || !service) return responseNotFound({ pathname, res });
 
     const rendererEnv =
       searchParams.get('renderer_env') || process.env.SIMORGH_APP_ENV;
 
     const pageType = getPageType(id);
 
-    if (!pageType) return responseNotFound({ pathname });
+    if (!pageType) return responseNotFound({ pathname, res });
 
     const [{ data }, sansMediumBuffer, sansBoldBuffer] = await Promise.all([
       // Fetch asset
@@ -116,13 +115,15 @@ export async function GET(
         pageType,
       }),
       // Fetch fonts
-      fetch(REITH_SANS_MEDIUM_FONT_URL).then(res => res.arrayBuffer()),
-      fetch(REITH_SANS_BOLD_FONT_URL).then(res => res.arrayBuffer()),
+      fetch(REITH_SANS_MEDIUM_FONT_URL).then(response =>
+        response.arrayBuffer(),
+      ),
+      fetch(REITH_SANS_BOLD_FONT_URL).then(response => response.arrayBuffer()),
     ]);
 
-    if (data.status === NOT_FOUND) return responseNotFound({ pathname });
+    if (data.status === NOT_FOUND) return responseNotFound({ pathname, res });
     if (data.status === INTERNAL_SERVER_ERROR)
-      return responseServerError({ pathname });
+      return responseServerError({ pathname, res });
 
     const dataExtractor = {
       live: extractLiveData,
@@ -152,7 +153,7 @@ export async function GET(
     const mostReadText = mostRead?.header || 'Most read';
     const topStoriesText = translations?.topStoriesTitle || 'Top stories';
 
-    let badge: React.ReactNode;
+    let badge: ReactNode;
 
     /* 
       Badge priority order:
@@ -248,7 +249,6 @@ export async function GET(
         fonts,
       },
     );
-
     const buffer = await imageResponse.arrayBuffer();
 
     const compressedImage = await compressArrayBuffer(buffer);
@@ -259,14 +259,14 @@ export async function GET(
       pageType: pageTypeToLog,
     });
 
-    return new Response(compressedImage, {
-      headers: {
-        'Content-Type': 'image/jpeg',
-        'Content-Length': compressedImage.byteLength.toString(),
-        'Cache-Control':
-          'public, stale-if-error=3600, stale-while-revalidate=3600, max-age=600',
-      },
-    });
+    res.setHeader('Content-Type', 'image/jpeg');
+    res.setHeader('Content-Length', compressedImage.byteLength.toString());
+    res.setHeader(
+      'Cache-Control',
+      'public, stale-if-error=3600, stale-while-revalidate=3600, max-age=600',
+    );
+
+    return res.status(200).send(Buffer.from(compressedImage));
   } catch (error: unknown) {
     const { message } = error as FetchError;
 
@@ -285,6 +285,6 @@ export async function GET(
       pageType: pageTypeToLog,
     });
 
-    return new Response(message, { status: INTERNAL_SERVER_ERROR });
+    return res.status(INTERNAL_SERVER_ERROR).send(message);
   }
 }

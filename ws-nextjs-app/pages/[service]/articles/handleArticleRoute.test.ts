@@ -5,6 +5,17 @@ import * as shouldRender from '#app/legacy/containers/PageHandlers/withData/shou
 import defaultToggles from '#app/lib/config/toggles';
 import handleArticleRoute from './handleArticleRoute';
 
+jest.mock('#app/routes/utils/fetchPageData');
+jest.mock('#app/legacy/containers/PageHandlers/withData/shouldRender', () => {
+  const originalModule = jest.requireActual(
+    '#app/legacy/containers/PageHandlers/withData/shouldRender',
+  );
+  return {
+    __esModule: true,
+    ...originalModule,
+  };
+});
+
 describe('handleArticleRoute', () => {
   const mockSetHeader = jest.fn();
   const mockGetServerSidePropsContext = {
