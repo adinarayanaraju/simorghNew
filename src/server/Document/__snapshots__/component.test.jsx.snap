@@ -106,6 +106,31 @@ exports[`Document Component should render APP version correctly 1`] = `
     />
     <script>
       
+        window.addEventListener('load', () =&gt; {
+          (function redirectScript(window) {
+  var _window$navigator;
+  var pathname = window.location.pathname;
+  var allowList = ['/pidgin/articles/czrzwn80zjmo'];
+  if (window !== null && window !== void 0 && (_window$navigator = window.navigator) !== null && _window$navigator !== void 0 && (_window$navigator = _window$navigator.connection) !== null && _window$navigator !== void 0 && _window$navigator.effectiveType && allowList.includes(pathname)) {
+    var toLitePath = "".concat(pathname, ".lite");
+    var ect = window.navigator.connection.effectiveType;
+    var normalisedEct = ect.toLocaleLowerCase();
+    switch (normalisedEct) {
+      case 'slow-2g':
+      case '2g':
+      case '3g':
+        window.location.replace(toLitePath);
+        break;
+      default:
+        break;
+    }
+  }
+})(window)
+        })
+      
+    </script>
+    <script>
+      
             window.__reverb = {};
             window.__reverb.__reverbLoadedPromise = new Promise((resolve, reject) =&gt; {
               window.__reverb.__resolveReverbLoaded = resolve;
@@ -320,6 +345,31 @@ exports[`Document Component should render correctly 1`] = `
       href="modern.igbo.js"
       rel="modulepreload"
     />
+    <script>
+      
+        window.addEventListener('load', () =&gt; {
+          (function redirectScript(window) {
+  var _window$navigator;
+  var pathname = window.location.pathname;
+  var allowList = ['/pidgin/articles/czrzwn80zjmo'];
+  if (window !== null && window !== void 0 && (_window$navigator = window.navigator) !== null && _window$navigator !== void 0 && (_window$navigator = _window$navigator.connection) !== null && _window$navigator !== void 0 && _window$navigator.effectiveType && allowList.includes(pathname)) {
+    var toLitePath = "".concat(pathname, ".lite");
+    var ect = window.navigator.connection.effectiveType;
+    var normalisedEct = ect.toLocaleLowerCase();
+    switch (normalisedEct) {
+      case 'slow-2g':
+      case '2g':
+      case '3g':
+        window.location.replace(toLitePath);
+        break;
+      default:
+        break;
+    }
+  }
+})(window)
+        })
+      
+    </script>
     <script>
       
             window.__reverb = {};
